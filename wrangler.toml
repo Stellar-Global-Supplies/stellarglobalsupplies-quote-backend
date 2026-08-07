@@ -15,32 +15,32 @@ CORS_ORIGIN = "https://quote.stellarglobalsupplies.com"
 # Secrets are already stored in your Secrets Store — no wrangler secret put needed.
 # Store: https://dash.cloudflare.com/d781cda05787a81fa928d810ec63322f/secrets-store/2556bcd9458349f6b4ff2a3fc93bdba1
 
-[[secrets_store_bindings]]
+[[secrets_store_secrets]]
 binding     = "SUPABASE_URL"
 secret_name = "SUPABASE_URL"
 store_id    = "2556bcd9458349f6b4ff2a3fc93bdba1"
 
-[[secrets_store_bindings]]
+[[secrets_store_secrets]]
 binding     = "SUPABASE_SERVICE_KEY"
 secret_name = "SUPABASE_SERVICE_KEY"
 store_id    = "2556bcd9458349f6b4ff2a3fc93bdba1"
 
-[[secrets_store_bindings]]
+[[secrets_store_secrets]]
 binding     = "GMAIL_CLIENT_ID"
 secret_name = "GMAIL_CLIENT_ID"
 store_id    = "2556bcd9458349f6b4ff2a3fc93bdba1"
 
-[[secrets_store_bindings]]
+[[secrets_store_secrets]]
 binding     = "GMAIL_CLIENT_SECRET"
 secret_name = "GMAIL_CLIENT_SECRET"
 store_id    = "2556bcd9458349f6b4ff2a3fc93bdba1"
 
-[[secrets_store_bindings]]
+[[secrets_store_secrets]]
 binding     = "GMAIL_REFRESH_TOKEN"
 secret_name = "GMAIL_REFRESH_TOKEN"
 store_id    = "2556bcd9458349f6b4ff2a3fc93bdba1"
 
-[[secrets_store_bindings]]
+[[secrets_store_secrets]]
 binding     = "GMAIL_SENDER"
 secret_name = "GMAIL_SENDER"
 store_id    = "2556bcd9458349f6b4ff2a3fc93bdba1"
