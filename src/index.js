@@ -35,8 +35,30 @@ export default {
     }
 
     // ── Health check ────────────────────────────────────────────────────────
+    // DB checks intentionally omitted — Supabase / NeonDB / D1 are external;
+    // a ping from here would cause false positives on network latency.
+    // Better Stack monitors the app layer only — secrets + worker reachability.
     if (path === "/health" && method === "GET") {
-      return jsonResponse({ status: "ok", service: "sgs-quote-worker" }, 200, env);
+      const checks = {
+        // ── Required secrets — add/rename to match your wrangler.toml ────────
+        gmail_client_secret:  env.GMAIL_CLIENT_SECRET  ? "ok" : "missing",
+        gmail_refresh_token:  env.GMAIL_REFRESH_TOKEN  ? "ok" : "missing",
+        gmail_client_id:      env.GMAIL_CLIENT_ID      ? "ok" : "missing",
+      };
+
+      const allOk = Object.values(checks).every((v) => v === "ok");
+
+      return jsonResponse(
+        {
+          service: "sgs-quote-worker",
+          app: "stellar-quote-platform",
+          status: allOk ? "ok" : "degraded",
+          checks,
+          ts: new Date().toISOString(),
+        },
+        allOk ? 200 : 503,
+        env
+      );
     }
 
     // ── /api/quotes/:id ─────────────────────────────────────────────────────
