@@ -2,7 +2,11 @@ name                = "sgs-quote-worker"
 main                = "src/index.js"
 compatibility_date  = "2025-04-01"
 compatibility_flags = ["nodejs_compat"]
+workers_dev        = true
 
+[observability.logs]
+enabled         = true
+invocation_logs = true
 [vars]
 ENVIRONMENT = "production"
 CORS_ORIGIN = "https://quote.stellarglobalsupplies.com"
