@@ -13,6 +13,7 @@
  */
 
 import { getAccessToken, buildRawEmail, sendViaGmailApi } from "../gmail.js";
+import { getSecret } from "../secrets.js";
 import { jsonResponse } from "../cors.js";
 
 export async function sendEmail(req, env) {
@@ -26,6 +27,7 @@ export async function sendEmail(req, env) {
 
   try {
     const accessToken = await getAccessToken(env);
+    const sender = await getSecret(env, "GMAIL_SENDER");
 
     const rawEmail = buildRawEmail({
       to:       body.to,
@@ -34,7 +36,7 @@ export async function sendEmail(req, env) {
       bodyHtml: body.bodyHtml,
       pdfBase64: body.pdfBase64,
       filename: body.filename,
-      from:     env.GMAIL_SENDER || "stellarglobalsupplies@gmail.com",
+      from:     sender || "stellarglobalsupplies@gmail.com",
     });
 
     const result = await sendViaGmailApi(accessToken, rawEmail);

@@ -1,0 +1,13 @@
+# Copy this file to .dev.vars and fill in real values for local development.
+# .dev.vars is gitignored — never commit it.
+#
+# In local dev, wrangler dev reads these as plain strings.
+# In production, the same bindings come from Cloudflare Secrets Store
+# as Fetcher objects (resolved via getSecret() in src/secrets.js).
+
+SUPABASE_URL=
+SUPABASE_SERVICE_KEY=
+GMAIL_CLIENT_ID=
+GMAIL_CLIENT_SECRET=
+GMAIL_REFRESH_TOKEN=
+GMAIL_SENDER=

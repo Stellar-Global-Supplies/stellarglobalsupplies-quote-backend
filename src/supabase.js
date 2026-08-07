@@ -5,10 +5,13 @@
  * Key name: SUPABASE_SERVICE_KEY (matches the stored secret name).
  */
 
-export function getSupabaseHeaders(env) {
+import { getSecret } from "./secrets.js";
+
+export async function getSupabaseHeaders(env) {
+    const serviceKey = await getSecret(env, "SUPABASE_SERVICE_KEY");
     return {
-      apikey:        env.SUPABASE_SERVICE_KEY,
-      Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+      apikey:        serviceKey,
+      Authorization: `Bearer ${serviceKey}`,
       "Content-Type": "application/json",
       Prefer:        "return=representation,resolution=merge-duplicates",
     };
@@ -24,11 +27,12 @@ export function getSupabaseHeaders(env) {
    * @param {string} [prefer] override Prefer header
    */
   export async function dbRequest(method, table, env, data = null, params = "", prefer = null) {
+    const supabaseUrl = await getSecret(env, "SUPABASE_URL");
     const url = params
-      ? `${env.SUPABASE_URL}/rest/v1/${table}?${params}`
-      : `${env.SUPABASE_URL}/rest/v1/${table}`;
+      ? `${supabaseUrl}/rest/v1/${table}?${params}`
+      : `${supabaseUrl}/rest/v1/${table}`;
   
-    const headers = getSupabaseHeaders(env);
+    const headers = await getSupabaseHeaders(env);
     if (prefer) headers["Prefer"] = prefer;
   
     const res = await fetch(url, {

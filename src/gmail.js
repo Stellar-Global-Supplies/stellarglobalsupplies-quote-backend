@@ -4,14 +4,22 @@
  * Uses fetch() — works natively in the Workers runtime.
  */
 
+import { getSecret } from "./secrets.js";
+
 /**
  * Exchange refresh token for a short-lived access token.
  */
 export async function getAccessToken(env) {
+    const [clientId, clientSecret, refreshToken] = await Promise.all([
+      getSecret(env, "GMAIL_CLIENT_ID"),
+      getSecret(env, "GMAIL_CLIENT_SECRET"),
+      getSecret(env, "GMAIL_REFRESH_TOKEN"),
+    ]);
+  
     const body = new URLSearchParams({
-      client_id: env.GMAIL_CLIENT_ID,
-      client_secret: env.GMAIL_CLIENT_SECRET,
-      refresh_token: env.GMAIL_REFRESH_TOKEN,
+      client_id: clientId,
+      client_secret: clientSecret,
+      refresh_token: refreshToken,
       grant_type: "refresh_token",
     });
   
