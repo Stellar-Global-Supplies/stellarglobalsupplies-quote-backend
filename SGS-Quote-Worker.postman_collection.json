@@ -1,0 +1,582 @@
+{
+    "info": {
+      "name": "SGS Quote Worker — API Tests",
+      "_postman_id": "sgs-quote-worker-v1",
+      "description": "Full test suite for the SGS Quote Cloudflare Worker.\n\nSetup:\n1. Create an Environment called 'SGS Quote Production'\n2. Add variable: base_url = https://sgs-quote-worker.<your-subdomain>.workers.dev\n3. Add variable: quote_id = (leave blank — auto-filled by Save Quote test)\n4. Add variable: customer_id = (leave blank — auto-filled by Save Quote test)",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+      { "key": "base_url", "value": "https://sgs-quote-worker.<your-subdomain>.workers.dev" },
+      { "key": "quote_id",    "value": "" },
+      { "key": "customer_id", "value": "" }
+    ],
+    "item": [
+      {
+        "name": "🟢 Health",
+        "item": [
+          {
+            "name": "Health Check",
+            "request": {
+              "method": "GET",
+              "url": { "raw": "{{base_url}}/health", "host": ["{{base_url}}"], "path": ["health"] }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                    "pm.test('Service name correct', () => {",
+                    "  const json = pm.response.json();",
+                    "  pm.expect(json.status).to.eql('ok');",
+                    "  pm.expect(json.service).to.eql('sgs-quote-worker');",
+                    "});"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "👥 Customers",
+        "item": [
+          {
+            "name": "GET Customers — all",
+            "request": {
+              "method": "GET",
+              "url": {
+                "raw": "{{base_url}}/api/customers",
+                "host": ["{{base_url}}"],
+                "path": ["api", "customers"]
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                    "pm.test('Returns array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "GET Customers — search",
+            "request": {
+              "method": "GET",
+              "url": {
+                "raw": "{{base_url}}/api/customers?search=stellar",
+                "host": ["{{base_url}}"],
+                "path": ["api", "customers"],
+                "query": [{ "key": "search", "value": "stellar" }]
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                    "pm.test('Returns array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "POST Customer — create",
+            "request": {
+              "method": "POST",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "url": {
+                "raw": "{{base_url}}/api/customers",
+                "host": ["{{base_url}}"],
+                "path": ["api", "customers"]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"company_name\": \"Test Company Pvt Ltd\",\n  \"gst_number\": \"27AABCT3518Q1ZV\",\n  \"address\": \"123, Test Street, Andheri\",\n  \"city\": \"Mumbai\",\n  \"pin_code\": \"400053\",\n  \"state\": \"Maharashtra\",\n  \"state_code\": \"27\",\n  \"contact_person\": \"Raj Mehta\",\n  \"contact_number\": \"9876543210\",\n  \"email\": \"raj@testcompany.com\"\n}"
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                    "pm.test('success=true', () => pm.expect(pm.response.json().success).to.be.true);",
+                    "pm.test('customer returned', () => pm.expect(pm.response.json().customer).to.be.an('object'));"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "POST Customer — missing field (400)",
+            "request": {
+              "method": "POST",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "url": {
+                "raw": "{{base_url}}/api/customers",
+                "host": ["{{base_url}}"],
+                "path": ["api", "customers"]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"company_name\": \"Missing Fields Co\"\n}"
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                    "pm.test('error returned', () => pm.expect(pm.response.json().error).to.include('Missing'));"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "🔩 SKUs",
+        "item": [
+          {
+            "name": "GET SKUs — all",
+            "request": {
+              "method": "GET",
+              "url": {
+                "raw": "{{base_url}}/api/skus",
+                "host": ["{{base_url}}"],
+                "path": ["api", "skus"]
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                    "pm.test('Returns array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "GET SKUs — search",
+            "request": {
+              "method": "GET",
+              "url": {
+                "raw": "{{base_url}}/api/skus?search=SGS",
+                "host": ["{{base_url}}"],
+                "path": ["api", "skus"],
+                "query": [{ "key": "search", "value": "SGS" }]
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                    "pm.test('Returns array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "📄 Quotes",
+        "item": [
+          {
+            "name": "GET Quotes — all",
+            "request": {
+              "method": "GET",
+              "url": {
+                "raw": "{{base_url}}/api/quotes",
+                "host": ["{{base_url}}"],
+                "path": ["api", "quotes"]
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                    "pm.test('Returns array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "GET Quotes — paginated",
+            "request": {
+              "method": "GET",
+              "url": {
+                "raw": "{{base_url}}/api/quotes?limit=10&offset=0",
+                "host": ["{{base_url}}"],
+                "path": ["api", "quotes"],
+                "query": [
+                  { "key": "limit",  "value": "10" },
+                  { "key": "offset", "value": "0" }
+                ]
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                    "pm.test('Max 10 results', () => pm.expect(pm.response.json().length).to.be.at.most(10));"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "GET Quotes — search by number",
+            "request": {
+              "method": "GET",
+              "url": {
+                "raw": "{{base_url}}/api/quotes?search=SGS",
+                "host": ["{{base_url}}"],
+                "path": ["api", "quotes"],
+                "query": [{ "key": "search", "value": "SGS" }]
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                    "pm.test('Returns array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "POST Quote — create new (auto number)",
+            "request": {
+              "method": "POST",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "url": {
+                "raw": "{{base_url}}/api/quotes",
+                "host": ["{{base_url}}"],
+                "path": ["api", "quotes"]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"customer\": {\n    \"company_name\": \"Test Company Pvt Ltd\",\n    \"gst_number\": \"27AABCT3518Q1ZV\",\n    \"address\": \"123, Test Street, Andheri\",\n    \"city\": \"Mumbai\",\n    \"pin_code\": \"400053\",\n    \"state\": \"Maharashtra\",\n    \"state_code\": \"27\",\n    \"contact_person\": \"Raj Mehta\",\n    \"contact_number\": \"9876543210\",\n    \"email\": \"raj@testcompany.com\"\n  },\n  \"date\": \"2025-08-07\",\n  \"expiry_date\": \"2025-09-07\",\n  \"items\": [\n    {\n      \"sku\": \"SGS-PIPE-001\",\n      \"description\": \"MS Pipe 50mm\",\n      \"hsn_sac\": \"7306\",\n      \"qty\": 100,\n      \"unit\": \"KG\",\n      \"rate\": 65.00,\n      \"amount\": 6500.00\n    }\n  ],\n  \"sub_total\": 6500.00,\n  \"cgst_rate\": 9,\n  \"sgst_rate\": 9,\n  \"cgst_amount\": 585.00,\n  \"sgst_amount\": 585.00,\n  \"igst_rate\": 0,\n  \"igst_amount\": 0,\n  \"grand_total\": 7670.00,\n  \"notes\": \"Delivery within 7 days. Subject to availability.\",\n  \"status\": \"draft\"\n}"
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                    "const json = pm.response.json();",
+                    "pm.test('success=true', () => pm.expect(json.success).to.be.true);",
+                    "pm.test('quote has id', () => pm.expect(json.quote.id).to.be.a('string'));",
+                    "pm.test('quote_number auto-assigned', () => pm.expect(json.quote.quote_number).to.match(/^SGS\\/\\d{2}-\\d{2}\\/\\d+$/));",
+                    "// Save for later tests",
+                    "pm.collectionVariables.set('quote_id', json.quote.id);",
+                    "pm.collectionVariables.set('customer_id', json.customer_id);",
+                    "console.log('Saved quote_id:', json.quote.id);"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "POST Quote — edit existing (same number)",
+            "request": {
+              "method": "POST",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "url": {
+                "raw": "{{base_url}}/api/quotes",
+                "host": ["{{base_url}}"],
+                "path": ["api", "quotes"]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"quote_number\": \"SGS/25-26/1\",\n  \"customer\": {\n    \"company_name\": \"Test Company Pvt Ltd\",\n    \"gst_number\": \"27AABCT3518Q1ZV\",\n    \"address\": \"123, Test Street, Andheri\",\n    \"city\": \"Mumbai\",\n    \"pin_code\": \"400053\",\n    \"state\": \"Maharashtra\",\n    \"state_code\": \"27\"\n  },\n  \"items\": [\n    {\n      \"sku\": \"SGS-PIPE-001\",\n      \"description\": \"MS Pipe 50mm — REVISED\",\n      \"qty\": 150,\n      \"unit\": \"KG\",\n      \"rate\": 65.00,\n      \"amount\": 9750.00\n    }\n  ],\n  \"sub_total\": 9750.00,\n  \"cgst_rate\": 9,\n  \"sgst_rate\": 9,\n  \"cgst_amount\": 877.50,\n  \"sgst_amount\": 877.50,\n  \"grand_total\": 11505.00,\n  \"status\": \"draft\"\n}"
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                    "pm.test('success=true', () => pm.expect(pm.response.json().success).to.be.true);"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "POST Quote — missing items (400)",
+            "request": {
+              "method": "POST",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "url": {
+                "raw": "{{base_url}}/api/quotes",
+                "host": ["{{base_url}}"],
+                "path": ["api", "quotes"]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"customer\": { \"company_name\": \"No Items Co\" }\n}"
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                    "pm.test('error about items', () => pm.expect(pm.response.json().error).to.include('items'));"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "PATCH Quote — update status to sent",
+            "request": {
+              "method": "PATCH",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "url": {
+                "raw": "{{base_url}}/api/quotes/{{quote_id}}",
+                "host": ["{{base_url}}"],
+                "path": ["api", "quotes", "{{quote_id}}"]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"status\": \"sent\"\n}"
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                    "pm.test('success=true', () => pm.expect(pm.response.json().success).to.be.true);"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "PATCH Quote — invalid status (400)",
+            "request": {
+              "method": "PATCH",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "url": {
+                "raw": "{{base_url}}/api/quotes/{{quote_id}}",
+                "host": ["{{base_url}}"],
+                "path": ["api", "quotes", "{{quote_id}}"]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"status\": \"pending\"\n}"
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                    "pm.test('error about invalid status', () => pm.expect(pm.response.json().error).to.include('Invalid status'));"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "DELETE Quote — delete by id",
+            "request": {
+              "method": "DELETE",
+              "url": {
+                "raw": "{{base_url}}/api/quotes/{{quote_id}}",
+                "host": ["{{base_url}}"],
+                "path": ["api", "quotes", "{{quote_id}}"]
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                    "pm.test('success=true', () => pm.expect(pm.response.json().success).to.be.true);"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "📧 Email",
+        "item": [
+          {
+            "name": "POST Email — send quote PDF",
+            "request": {
+              "method": "POST",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "url": {
+                "raw": "{{base_url}}/api/email/send",
+                "host": ["{{base_url}}"],
+                "path": ["api", "email", "send"]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"to\": \"test-recipient@example.com\",\n  \"cc\": [\"manager@stellarglobalsupplies.com\"],\n  \"subject\": \"Quotation SGS/25-26/1 — Stellar Global Supplies\",\n  \"bodyHtml\": \"<p>Dear Sir/Madam,</p><p>Please find the attached quotation <strong>SGS/25-26/1</strong> for your reference.</p><p>Regards,<br>Stellar Global Supplies</p>\",\n  \"pdfBase64\": \"JVBERi0xLjQKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMCBSL0ZpbHRlci9GbGF0ZURlY29kZT4+CnN0cmVhbQp4nCvkAgICAkA=\",\n  \"filename\": \"SGS-25-26-1.pdf\"\n}"
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                    "pm.test('success=true', () => pm.expect(pm.response.json().success).to.be.true);",
+                    "pm.test('messageId returned', () => pm.expect(pm.response.json().messageId).to.be.a('string'));"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "POST Email — missing field (400)",
+            "request": {
+              "method": "POST",
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "url": {
+                "raw": "{{base_url}}/api/email/send",
+                "host": ["{{base_url}}"],
+                "path": ["api", "email", "send"]
+              },
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"to\": \"someone@example.com\"\n}"
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                    "pm.test('error returned', () => pm.expect(pm.response.json().error).to.include('Missing'));"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "🔒 CORS",
+        "item": [
+          {
+            "name": "OPTIONS preflight — /api/quotes",
+            "request": {
+              "method": "OPTIONS",
+              "header": [
+                { "key": "Origin", "value": "https://quote.stellarglobalsupplies.com" },
+                { "key": "Access-Control-Request-Method", "value": "POST" },
+                { "key": "Access-Control-Request-Headers", "value": "Content-Type,Authorization" }
+              ],
+              "url": {
+                "raw": "{{base_url}}/api/quotes",
+                "host": ["{{base_url}}"],
+                "path": ["api", "quotes"]
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 204', () => pm.response.to.have.status(204));",
+                    "pm.test('CORS Allow-Origin header present', () => {",
+                    "  pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.exist;",
+                    "});",
+                    "pm.test('CORS Allow-Methods includes POST', () => {",
+                    "  const methods = pm.response.headers.get('Access-Control-Allow-Methods') || '';",
+                    "  pm.expect(methods).to.include('POST');",
+                    "});"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "❌ 404 / Error cases",
+        "item": [
+          {
+            "name": "GET unknown route (404)",
+            "request": {
+              "method": "GET",
+              "url": {
+                "raw": "{{base_url}}/api/does-not-exist",
+                "host": ["{{base_url}}"],
+                "path": ["api", "does-not-exist"]
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "name": "PUT /api/quotes (405)",
+            "request": {
+              "method": "PUT",
+              "url": {
+                "raw": "{{base_url}}/api/quotes",
+                "host": ["{{base_url}}"],
+                "path": ["api", "quotes"]
+              }
+            },
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "exec": [
+                    "pm.test('Status 405', () => pm.response.to.have.status(405));"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }

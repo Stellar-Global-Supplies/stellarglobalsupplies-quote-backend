@@ -1,0 +1,54 @@
+name                = "sgs-quote-worker"
+main                = "src/index.js"
+compatibility_date  = "2025-04-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ENVIRONMENT = "production"
+CORS_ORIGIN = "https://quote.stellarglobalsupplies.com"
+
+# ── Cloudflare Secrets Store bindings ─────────────────────────────────────────
+# Secrets are already stored in your Secrets Store — no wrangler secret put needed.
+# Store: https://dash.cloudflare.com/d781cda05787a81fa928d810ec63322f/secrets-store/2556bcd9458349f6b4ff2a3fc93bdba1
+
+[[secrets_store_bindings]]
+binding     = "SUPABASE_URL"
+secret_name = "SUPABASE_URL"
+store_id    = "2556bcd9458349f6b4ff2a3fc93bdba1"
+
+[[secrets_store_bindings]]
+binding     = "SUPABASE_SERVICE_KEY"
+secret_name = "SUPABASE_SERVICE_KEY"
+store_id    = "2556bcd9458349f6b4ff2a3fc93bdba1"
+
+[[secrets_store_bindings]]
+binding     = "GMAIL_CLIENT_ID"
+secret_name = "GMAIL_CLIENT_ID"
+store_id    = "2556bcd9458349f6b4ff2a3fc93bdba1"
+
+[[secrets_store_bindings]]
+binding     = "GMAIL_CLIENT_SECRET"
+secret_name = "GMAIL_CLIENT_SECRET"
+store_id    = "2556bcd9458349f6b4ff2a3fc93bdba1"
+
+[[secrets_store_bindings]]
+binding     = "GMAIL_REFRESH_TOKEN"
+secret_name = "GMAIL_REFRESH_TOKEN"
+store_id    = "2556bcd9458349f6b4ff2a3fc93bdba1"
+
+[[secrets_store_bindings]]
+binding     = "GMAIL_SENDER"
+secret_name = "GMAIL_SENDER"
+store_id    = "2556bcd9458349f6b4ff2a3fc93bdba1"
+
+# ── Deployment ────────────────────────────────────────────────────────────────
+# Deployed on workers.dev subdomain — no domain migration needed.
+# After wrangler deploy, your Worker is live at:
+#   https://sgs-quote-worker.<your-subdomain>.workers.dev
+#
+# Set this URL as VITE_API_BASE_URL (or equivalent) in your CF Pages env:
+#   https://dash.cloudflare.com → Pages → sgs-quote-frontend → Settings → Environment variables
+#   VITE_API_BASE_URL = https://sgs-quote-worker.<your-subdomain>.workers.dev
+#
+# The frontend at https://quote.stellarglobalsupplies.com will call the Worker directly.
+# No API Gateway, no custom domain required on the Worker side.
